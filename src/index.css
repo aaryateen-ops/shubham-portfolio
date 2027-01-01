@@ -1,0 +1,263 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-obsidian: #050507;
+  --bg-surface: #0b0b10;
+  --bg-paper: #f6f5f0;
+  --ink-ivory: #faf8f4;
+  --ink-ash: #aba69e;
+  --ink-slate: #847f78;
+  --accent-vermilion: #ff4d29;
+  --hairline: rgba(250, 248, 244, 0.1);
+}
+
+html {
+  background-color: var(--bg-obsidian);
+  color: var(--ink-ivory);
+  font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif;
+  scroll-behavior: auto;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Instant site-wide contrast invert mode triggered from floating dock.
+ * Applied strictly to <main> so position:fixed Header and Portals never break! */
+html,
+body,
+main {
+  transition: background-color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+html.theme-invert,
+html.theme-invert body {
+  background-color: #faf8f4;
+  color: #0a0a0d;
+}
+html.theme-invert::-webkit-scrollbar-track {
+  background: transparent;
+}
+html.theme-invert::-webkit-scrollbar-thumb {
+  background: rgba(128, 128, 128, 0.42);
+}
+html.theme-invert main {
+  filter: invert(1) hue-rotate(180deg);
+}
+/* Suppress upward dark shadows that invert into a bright white halo above sections */
+html.theme-invert #reel,
+html.theme-invert #process {
+  box-shadow: none !important;
+}
+html.theme-invert main img,
+html.theme-invert main video,
+html.theme-invert main canvas,
+html.theme-invert main .no-invert {
+  filter: invert(1) hue-rotate(180deg);
+}
+/* Let light-ink UI canvases (dot fields, particle wordmarks) invert cleanly with the theme */
+html.theme-invert main canvas.invert-with-theme {
+  filter: none;
+}
+/* Prevent triple-inversion of media/canvas/nested elements inside .no-invert containers */
+html.theme-invert main .no-invert img,
+html.theme-invert main .no-invert video,
+html.theme-invert main .no-invert canvas,
+html.theme-invert main .no-invert .no-invert {
+  filter: none;
+}
+
+body {
+  background-color: var(--bg-obsidian);
+  color: var(--ink-ivory);
+  overflow-x: clip;
+  min-height: 100vh;
+}
+
+@media (pointer: fine) and (min-width: 1024px) {
+  body.custom-cursor-active,
+  body.custom-cursor-active a,
+  body.custom-cursor-active button,
+  body.custom-cursor-active [role='button'] {
+    cursor: none !important;
+  }
+}
+
+/* Lenis smooth scrolling */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Condensed poster display font utility (Radical Face vibe) */
+.font-poster {
+  font-family: 'Anton', 'Inter Tight', sans-serif;
+  letter-spacing: -0.015em;
+}
+
+/* Crystal-clear frosted glass surface */
+.glass-panel {
+  background: rgba(11, 11, 16, 0.78);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(250, 248, 244, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Archival dotted editorial hairline (Radical Face vibe) */
+.dotted-t {
+  border-top: 1px dotted rgba(10, 10, 13, 0.34);
+}
+.dotted-b {
+  border-bottom: 1px dotted rgba(10, 10, 13, 0.34);
+}
+.dotted-l {
+  border-left: 1px dotted rgba(10, 10, 13, 0.34);
+}
+.dotted-r {
+  border-right: 1px dotted rgba(10, 10, 13, 0.34);
+}
+
+.hairline-t {
+  border-top: 1px solid var(--hairline);
+}
+.hairline-b {
+  border-bottom: 1px solid var(--hairline);
+}
+.hairline-l {
+  border-left: 1px solid var(--hairline);
+}
+.hairline-r {
+  border-right: 1px solid var(--hairline);
+}
+.hairline-box {
+  border: 1px solid var(--hairline);
+}
+
+/* Continuous Diagonal Cascade Marquee (Vyashin signature hero motion) */
+@keyframes diagonalDrift {
+  0% {
+    transform: translate3d(0%, 0%, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0%, 0);
+  }
+}
+
+.diagonal-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: diagonalDrift 36s linear infinite;
+}
+
+.diagonal-marquee-wrap:hover .diagonal-marquee-track {
+  animation-play-state: paused;
+}
+
+/* Infinite marquee */
+@keyframes marqueeLeft {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes marqueeRight {
+  0% { transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+.marquee-track-left {
+  display: flex;
+  width: max-content;
+  animation: marqueeLeft 38s linear infinite;
+}
+
+.marquee-track-right {
+  display: flex;
+  width: max-content;
+  animation: marqueeRight 44s linear infinite;
+}
+
+.marquee-track-slow {
+  display: flex;
+  width: max-content;
+  animation: marqueeLeft 52s linear infinite;
+}
+
+.marquee-wrap:hover .marquee-track-left,
+.marquee-wrap:hover .marquee-track-right,
+.marquee-wrap:hover .marquee-track-slow {
+  animation-play-state: paused;
+}
+
+/* Adam Perlis squircle curve approximation */
+.squircle {
+  border-radius: 22% / 22%;
+}
+
+/* Kinetic underline link */
+.link-underline {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.link-underline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.link-underline:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Ultra-clean scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+}
+::-webkit-scrollbar-track {
+  background: #050507;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(250, 248, 244, 0.2);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #ff4d29;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .diagonal-marquee-track,
+  .marquee-track-left,
+  .marquee-track-right,
+  .marquee-track-slow {
+    animation: none;
+  }
+}
