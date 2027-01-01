@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { Play, Pause, Volume2, VolumeX, Maximize2, X } from 'lucide-react';
 import { cursorBus } from '../lib/scrollState';
+import { Magnetic } from './Magnetic';
 
 /**
  * 05 / REAL FEATURED AI EDIT — BMW M4 · REDLINE V15 (9:16 Vertical Cinema Reel)
@@ -104,7 +105,11 @@ export function Showreel() {
                 <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#F5B418] mb-3">
                   BMW M4 Competition · AI Edit Showcase
                 </p>
-                <h2 className="font-poster uppercase text-[clamp(3.2rem,7.8vw,7rem)] leading-[0.86] text-[#FAF8F4]">
+                <h2
+                  data-reveal-headline
+                  data-velocity-skew
+                  className="font-poster uppercase text-[clamp(3.2rem,7.8vw,7rem)] leading-[0.86] text-[#FAF8F4]"
+                >
                   REDLINE
                   <span className="block font-serif italic font-normal lowercase text-[#FF4D29] text-[0.86em] mt-1">
                     version 15.
@@ -161,16 +166,18 @@ export function Showreel() {
 
               {/* Inline Playback Actions */}
               <div className="flex flex-wrap items-center gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={openModal}
-                  onMouseEnter={() => cursorBus.set({ label: 'FULL', mode: 'label' })}
-                  onMouseLeave={() => cursorBus.reset()}
-                  className="inline-flex items-center gap-2.5 rounded-full bg-[#FF4D29] px-6 py-3.5 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#050507] hover:bg-[#FAF8F4] transition-colors"
-                >
-                  <Maximize2 className="w-4 h-4" />
-                  <span>Watch with Sound</span>
-                </button>
+                <Magnetic strength={0.28}>
+                  <button
+                    type="button"
+                    onClick={openModal}
+                    onMouseEnter={() => cursorBus.set({ label: 'FULL', mode: 'label' })}
+                    onMouseLeave={() => cursorBus.reset()}
+                    className="inline-flex items-center gap-2.5 rounded-full bg-[#FF4D29] px-6 py-3.5 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#050507] hover:bg-[#FAF8F4] transition-colors"
+                  >
+                    <Maximize2 className="w-4 h-4" />
+                    <span>Watch with Sound</span>
+                  </button>
+                </Magnetic>
 
                 <button
                   type="button"

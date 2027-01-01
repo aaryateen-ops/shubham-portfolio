@@ -6,6 +6,9 @@ import { CustomCursor } from './components/CustomCursor';
 import { Preloader } from './components/Preloader';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
+import { AtmosphereOverlay } from './components/AtmosphereOverlay';
+import { KineticEffects } from './components/KineticEffects';
+import { ChapterRail } from './components/ChapterRail';
 import { scrollState } from './lib/scrollState';
 import { microSound } from './lib/sound';
 
@@ -57,10 +60,10 @@ export function App() {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const lenis = new Lenis({
-      duration: prefersReduced ? 0.4 : 1.15,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      lerp: prefersReduced ? 0.2 : 0.085,
       smoothWheel: !prefersReduced,
-      touchMultiplier: 1.4,
+      wheelMultiplier: 0.95,
+      touchMultiplier: 1.3,
     });
     lenisRef.current = lenis;
 
@@ -133,12 +136,15 @@ export function App() {
 
   return (
     <div className="relative min-h-screen overflow-x-clip">
+      <AtmosphereOverlay />
+      <KineticEffects />
       <CustomCursor />
       <Preloader onDone={() => setReady(true)} />
       <Header
         onScrollTo={handleScrollTo}
         onOpenContact={() => setInquiryOpen(true)}
       />
+      <ChapterRail onScrollTo={handleScrollTo} />
 
       <main className="relative z-10">
         {/* 00 · Vyashin × Radical Face — Diagonal Cascade Marquee Hero */}

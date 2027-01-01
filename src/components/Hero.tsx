@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDownRight } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
 import { cursorBus } from '../lib/scrollState';
+import { Magnetic } from './Magnetic';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -179,7 +180,7 @@ export function Hero({
         <span className="h-2 w-2 rounded-full bg-white/80" />
         <span>©</span>
       </div>
-      <div className="pointer-events-none hidden lg:block fixed right-3 top-1/2 -translate-y-1/2 z-30 font-mono text-[10px] tracking-[0.18em] text-white/40 mix-blend-difference">
+      <div className="pointer-events-none hidden lg:block xl:hidden fixed right-3 top-1/2 -translate-y-1/2 z-30 font-mono text-[10px] tracking-[0.18em] text-white/40 mix-blend-difference">
         26
       </div>
 
@@ -231,7 +232,7 @@ export function Hero({
             className="transition-transform duration-500 ease-out will-change-transform"
           >
             <div className="diagonal-marquee-track items-center">
-              {[...CASCADE_CARDS, ...CASCADE_CARDS].map((card, i) => (
+              {[...CASCADE_CARDS, ...CASCADE_CARDS, ...CASCADE_CARDS, ...CASCADE_CARDS].map((card, i) => (
                 <div
                   key={`${card.label}-${i}`}
                   className="no-invert group relative shrink-0 w-[195px] h-[195px] sm:w-[235px] sm:h-[235px] lg:w-[268px] lg:h-[268px] -mr-5 sm:-mr-6 rounded-[26px] overflow-hidden border border-white/15 bg-[#101016] shadow-[0_30px_70px_-20px_rgba(0,0,0,0.85)] transition-transform duration-500 hover:z-30 hover:scale-105 hover:-translate-y-2"
@@ -287,42 +288,46 @@ export function Hero({
             ref={bottomDockRef}
             className="hero-chip flex flex-wrap md:flex-col items-stretch gap-2.5 md:w-[270px] will-change-transform"
           >
-            <button
-              type="button"
-              onClick={() => onScrollTo('#work')}
-              onMouseEnter={() => cursorBus.set({ label: 'GO', mode: 'label' })}
-              onMouseLeave={() => cursorBus.reset()}
-              className="flex items-center justify-between gap-4 rounded-2xl bg-[#111116]/90 backdrop-blur-xl border border-white/14 px-4 py-3 text-left transition-all duration-300 hover:border-[#FF4D29] hover:bg-[#16161D]"
-            >
-              <div>
-                <span className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.18em] text-[#FF4D29]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#FF4D29]" />
-                  Interactive Demo
-                </span>
-                <span className="block font-display text-[15px] font-medium text-[#FAF8F4] mt-0.5">
-                  RGB Side-Swipe Work
-                </span>
-              </div>
-              <ArrowDownRight className="w-4 h-4 text-[#FAF8F4]/70" />
-            </button>
+            <Magnetic strength={0.22} className="w-full">
+              <button
+                type="button"
+                onClick={() => onScrollTo('#work')}
+                onMouseEnter={() => cursorBus.set({ label: 'GO', mode: 'label' })}
+                onMouseLeave={() => cursorBus.reset()}
+                className="w-full flex items-center justify-between gap-4 rounded-2xl bg-[#111116]/90 backdrop-blur-xl border border-white/14 px-4 py-3 text-left transition-all duration-300 hover:border-[#FF4D29] hover:bg-[#16161D]"
+              >
+                <div>
+                  <span className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.18em] text-[#FF4D29]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#FF4D29]" />
+                    Interactive Demo
+                  </span>
+                  <span className="block font-display text-[15px] font-medium text-[#FAF8F4] mt-0.5">
+                    RGB Side-Swipe Work
+                  </span>
+                </div>
+                <ArrowDownRight className="w-4 h-4 text-[#FAF8F4]/70" />
+              </button>
+            </Magnetic>
 
-            <button
-              type="button"
-              onClick={onOpenContact}
-              onMouseEnter={() => cursorBus.set({ label: '', mode: 'pointer' })}
-              onMouseLeave={() => cursorBus.reset()}
-              className="flex items-center justify-between gap-4 rounded-2xl bg-[#FAF8F4] text-[#050507] px-4 py-3 text-left transition-all duration-300 hover:bg-[#FF4D29]"
-            >
-              <div>
-                <span className="block font-mono text-[9px] uppercase tracking-[0.18em] text-black/55">
-                  Available Now
-                </span>
-                <span className="block font-display text-[15px] font-semibold">
-                  Start a Project
-                </span>
-              </div>
-              <span className="font-mono text-xs font-medium">↗</span>
-            </button>
+            <Magnetic strength={0.24} className="w-full">
+              <button
+                type="button"
+                onClick={onOpenContact}
+                onMouseEnter={() => cursorBus.set({ label: '', mode: 'pointer' })}
+                onMouseLeave={() => cursorBus.reset()}
+                className="w-full flex items-center justify-between gap-4 rounded-2xl bg-[#FAF8F4] text-[#050507] px-4 py-3 text-left transition-all duration-300 hover:bg-[#FF4D29]"
+              >
+                <div>
+                  <span className="block font-mono text-[9px] uppercase tracking-[0.18em] text-black/55">
+                    Available Now
+                  </span>
+                  <span className="block font-display text-[15px] font-semibold">
+                    Start a Project
+                  </span>
+                </div>
+                <span className="font-mono text-xs font-medium">↗</span>
+              </button>
+            </Magnetic>
           </div>
         </div>
 

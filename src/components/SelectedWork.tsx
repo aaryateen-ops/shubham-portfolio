@@ -125,6 +125,7 @@ export function SelectedWork() {
   const [activeIndex, setActiveIndex] = useState(1); // Start with Veloce Ops flanked cleanly on both sides!
   const [drawerProject, setDrawerProject] = useState<ProjectItem | null>(null);
   const [webglReady, setWebglReady] = useState(true);
+  const [liftUp, setLiftUp] = useState(0);
 
   // Shared mutable physics state (zero React re-renders per frame!)
   const physicsRef = useRef({
@@ -133,6 +134,7 @@ export function SelectedWork() {
     velocity: 0,
     isDragging: false,
     dragStartX: 0,
+    dragStartY: 0,
     dragStartTarget: 1,
     dragMoved: 0,
     idleTimer: 0 as number,
@@ -300,27 +302,50 @@ export function SelectedWork() {
     };
   }, []);
 
-  // Pointer drag handlers for tactile side-swipe!
+  // Pointer drag handlers for tactile side-swipe + iOS swipe-up-to-open!
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     physicsRef.current.isDragging = true;
     physicsRef.current.dragStartX = e.clientX;
+    physicsRef.current.dragStartY = e.clientY;
     physicsRef.current.dragStartTarget = physicsRef.current.target;
     physicsRef.current.dragMoved = 0;
+    setLiftUp(0);
     e.currentTarget.setPointerCapture(e.pointerId);
   };
 
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     if (!physicsRef.current.isDragging) return;
     const dx = e.clientX - physicsRef.current.dragStartX;
-    physicsRef.current.dragMoved = Math.abs(dx);
+    const dy = e.clientY - physicsRef.current.dragStartY;
+    physicsRef.current.dragMoved = Math.max(Math.abs(dx), Math.abs(dy));
+
+    // Dominant upward gesture -> gently lift stage like pulling up an iOS app card!
+    if (dy < -12 && Math.abs(dy) > Math.abs(dx) * 1.15) {
+      setLiftUp(Math.min(72, -dy * 0.65));
+      return;
+    }
+
+    setLiftUp(0);
     const divisor = Math.max(220, window.innerWidth * 0.28);
     physicsRef.current.target = physicsRef.current.dragStartTarget - dx / divisor;
   };
 
   const onPointerUp = (e: PointerEvent<HTMLDivElement>) => {
     if (!physicsRef.current.isDragging) return;
+    const dx = e.clientX - physicsRef.current.dragStartX;
+    const dy = e.clientY - physicsRef.current.dragStartY;
     physicsRef.current.isDragging = false;
-    e.currentTarget.releasePointerCapture(e.pointerId);
+    setLiftUp(0);
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+
+    // Swiped UP cleanly -> open active Case Study drawer like launching an app!
+    if (dy < -60 && Math.abs(dy) > Math.abs(dx) * 1.15) {
+      microSound.playSwoosh(1);
+      setDrawerProject(PROJECTS[activeIndex]);
+      return;
+    }
 
     // If barely dragged (clean click), open center case study drawer!
     if (physicsRef.current.dragMoved < 10) {
@@ -371,7 +396,11 @@ export function SelectedWork() {
               <span className="h-1.5 w-1.5 rounded-full bg-[#FF4D29]" />
               01 / Launched &amp; Building · RGB Liquid Swipe
             </span>
-            <h2 className="font-display font-medium text-[clamp(2.2rem,5vw,4.6rem)] leading-[0.95] tracking-[-0.04em] text-[#0A0A0D]">
+            <h2
+              data-reveal-headline
+              data-velocity-skew
+              className="font-display font-medium text-[clamp(2.2rem,5vw,4.6rem)] leading-[0.95] tracking-[-0.04em] text-[#0A0A0D]"
+            >
               Swipe the{' '}
               <span className="font-serif italic font-normal text-[#FF4D29]">
                 builds.
@@ -380,22 +409,35 @@ export function SelectedWork() {
           </div>
 
           <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-black/45">
-            Drag horizontally · Click arrows · Tap center card
+            Drag ← → to switch · Flick ↑ to open case study
           </p>
         </div>
 
         {/* Interactive Full-Bleed WebGL RGB-Smear Squircle Stage */}
         {webglReady ? (
-          <div
-            ref={mountRef}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
-            onPointerCancel={onPointerUp}
-            onMouseEnter={() => cursorBus.set({ label: 'DRAG', mode: 'label' })}
-            onMouseLeave={() => cursorBus.reset()}
-            className="no-invert relative w-full h-[360px] sm:h-[420px] lg:h-[470px] cursor-grab active:cursor-grabbing select-none touch-pan-y"
-          />
+          <div className="relative">
+            <div
+              ref={mountRef}
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={onPointerUp}
+              onPointerCancel={onPointerUp}
+              onMouseEnter={() => cursorBus.set({ label: 'DRAG', mode: 'label' })}
+              onMouseLeave={() => cursorBus.reset()}
+              style={{
+                transform: liftUp > 0 ? `translate3d(0, ${-liftUp * 0.45}px, 0) scale(${1 + liftUp * 0.0008})` : '',
+                transition: liftUp > 0 ? 'none' : 'transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1)',
+              }}
+              className="no-invert relative w-full h-[360px] sm:h-[420px] lg:h-[470px] cursor-grab active:cursor-grabbing select-none touch-pan-y will-change-transform"
+            />
+            {liftUp > 14 && (
+              <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center z-20">
+                <span className="rounded-full bg-[#FF4D29] text-[#050507] px-5 py-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em] shadow-xl">
+                  {liftUp > 38 ? '↑ Release to Open Case Study' : '↑ Pull up to expand'}
+                </span>
+              </div>
+            )}
+          </div>
         ) : (
           <div className="max-w-[1440px] mx-auto px-6 flex justify-center">
             <button

@@ -85,7 +85,11 @@ export function AIStack() {
         {/* Monumental Header */}
         <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-8 mb-14">
           <div className="max-w-4xl">
-            <h2 className="font-poster uppercase text-[clamp(3.2rem,8vw,7.4rem)] leading-[0.86] text-[#0A0A0D]">
+            <h2
+              data-reveal-headline
+              data-velocity-skew
+              className="font-poster uppercase text-[clamp(3.2rem,8vw,7.4rem)] leading-[0.86] text-[#0A0A0D]"
+            >
               THE{' '}
               <span className="font-serif italic font-normal lowercase text-[#FF4D29] text-[0.78em]">
                 stack

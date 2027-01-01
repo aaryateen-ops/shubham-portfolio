@@ -1,156 +1,243 @@
-import { useState, MouseEvent } from 'react';
+import { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight } from 'lucide-react';
 import { PROCESS_STEPS } from '../data/portfolio';
 import { cursorBus } from '../lib/scrollState';
 
-const STEP_DELIVERABLES: Record<string, string[]> = {
-  '01': ['Creative Brief', 'Competitor Audit', 'Scroll Storyboard'],
-  '02': ['Interactive 3D Hero', 'Type & Motion System', 'Live Preview Link'],
-  '03': ['React + WebGL Build', 'AI Agent & MCP Wiring', '4K Video Cuts'],
-  '04': ['60fps Perf Pass', 'Mobile Polish', 'Clean Code Handover'],
+gsap.registerPlugin(ScrollTrigger);
+
+const STEP_META: Record<
+  string,
+  {
+    bg: string;
+    text: string;
+    muted: string;
+    border: string;
+    numColor: string;
+    pillBg: string;
+    pillBorder: string;
+    deliverables: string[];
+    tagline: string;
+  }
+> = {
+  '01': {
+    bg: 'bg-[#101016]',
+    text: 'text-[#FAF8F4]',
+    muted: 'text-[#B5B0A8]',
+    border: 'border-white/14',
+    numColor: 'text-white/[0.06]',
+    pillBg: 'bg-white/[0.06]',
+    pillBorder: 'border-white/15',
+    deliverables: ['Creative Brief', 'Competitor Audit', 'Scroll Storyboard'],
+    tagline: 'Lock the sharpest angle before writing a single line of code.',
+  },
+  '02': {
+    bg: 'bg-[#181822]',
+    text: 'text-[#FAF8F4]',
+    muted: 'text-[#B5B0A8]',
+    border: 'border-white/16',
+    numColor: 'text-[#FF4D29]/[0.10]',
+    pillBg: 'bg-[#FF4D29]/12',
+    pillBorder: 'border-[#FF4D29]/35',
+    deliverables: ['Interactive 3D Hero', 'Type & Motion System', 'Live Preview Link'],
+    tagline: 'Feel the real rhythm, shaders, and pacing in the browser early.',
+  },
+  '03': {
+    bg: 'bg-[#EFECE4]',
+    text: 'text-[#0A0A0D]',
+    muted: 'text-[#4B4741]',
+    border: 'border-black/12',
+    numColor: 'text-black/[0.055]',
+    pillBg: 'bg-black/[0.06]',
+    pillBorder: 'border-black/15',
+    deliverables: ['React + WebGL Build', 'AI Agent & MCP Wiring', '4K Video Cuts'],
+    tagline: 'Clean modular engineering paired with automated AI execution.',
+  },
+  '04': {
+    bg: 'bg-[#FF4D29]',
+    text: 'text-[#050507]',
+    muted: 'text-[#050507]/75',
+    border: 'border-black/15',
+    numColor: 'text-black/[0.10]',
+    pillBg: 'bg-black/10',
+    pillBorder: 'border-black/20',
+    deliverables: ['60fps Perf Pass', 'Mobile Polish', 'Clean Code Handover'],
+    tagline: 'Tuned, tested, deployed live — and built to turn heads fast.',
+  },
 };
 
 /**
- * 07 / Interactive Kinetic Expanding Process Bands:
- * Replaces old 4 static boxes with full-width Vyashin-inspired kinetic rows!
- * Hovering or clicking any step expands it smoothly, fills a glowing cursor-reactive
- * spotlight band, and slides a giant numeral across!
+ * 07 / iOS App-Switcher Sticky Card Stack:
+ * Each phase card sticks like a physical iPhone app card while the next card
+ * slides up over it — smoothly scaling down, tilting subtly, and receding back
+ * with layered depth shadows as you scroll!
  */
 export function Process() {
-  const [active, setActive] = useState<string>('01');
-  const [spotX, setSpotX] = useState<number>(50);
+  const sectionRef = useRef<HTMLElement>(null);
+  const stackRef = useRef<HTMLDivElement>(null);
 
-  const onMove = (e: MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    setSpotX(((e.clientX - rect.left) / rect.width) * 100);
-  };
+  useEffect(() => {
+    const stack = stackRef.current;
+    if (!stack) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const ctx = gsap.context(() => {
+      const cards = gsap.utils.toArray<HTMLElement>('.ios-stack-card');
+
+      cards.forEach((card, i) => {
+        if (i === cards.length - 1) return; // top final card stays crisp at full scale
+
+        const inner = card.querySelector<HTMLElement>('.ios-stack-card-inner');
+        const nextCard = cards[i + 1];
+        if (!inner || !nextCard) return;
+
+        // Progressive recede depth depending on how many cards stack on top
+        const targetScale = 0.88 + i * 0.028;
+
+        gsap.fromTo(
+          inner,
+          { scale: 1, y: 0, force3D: true },
+          {
+            scale: targetScale,
+            y: -18,
+            force3D: true,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: nextCard,
+              start: 'top 88%',
+              end: 'top 22%',
+              scrub: 0.65,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+      });
+    }, stack);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
     <section
       id="process"
+      ref={sectionRef}
       data-theme="dark"
-      className="relative z-20 py-28 md:py-36 px-5 md:px-10 bg-[#07070B] text-[#FAF8F4] rounded-t-[36px] md:rounded-t-[52px] -mt-[38px] md:-mt-[54px] shadow-[0_-30px_90px_rgba(0,0,0,0.45)]"
+      className="relative z-20 pt-28 md:pt-36 pb-32 md:pb-44 px-5 md:px-10 bg-[#07070B] text-[#FAF8F4] rounded-t-[36px] md:rounded-t-[52px] -mt-[38px] md:-mt-[54px] shadow-[0_-30px_90px_rgba(0,0,0,0.45)]"
     >
-      <div className="max-w-[1680px] mx-auto">
-        <div className="border-t border-white/12 pt-7 mb-14 flex flex-wrap items-end justify-between gap-4">
+      <div className="max-w-[1440px] mx-auto">
+        <div className="border-t border-white/12 pt-7 mb-16 md:mb-20 flex flex-wrap items-end justify-between gap-4">
           <div>
             <span className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-[#ABA69E] block mb-3">
-              07 / How We Build
+              07 / How We Build · Scroll to Stack
             </span>
-            <h2 className="font-poster uppercase text-[clamp(3rem,7.2vw,6.4rem)] leading-[0.88] text-[#FAF8F4]">
+            <h2
+              data-reveal-headline
+              data-velocity-skew
+              className="font-poster uppercase text-[clamp(3rem,7.2vw,6.4rem)] leading-[0.88] text-[#FAF8F4]"
+            >
               FROM IDEA TO{' '}
               <span className="font-serif italic font-normal lowercase text-[#FF4D29] text-[0.78em]">
                 launch.
               </span>
             </h2>
           </div>
-          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8E8981]">
-            Hover any phase to expand
+          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FF4D29]">
+            iOS Sticky Deck · {PROCESS_STEPS.length} Phases ↓
           </span>
         </div>
 
-        <div className="border-t border-white/12 divide-y divide-white/12">
-          {PROCESS_STEPS.map((item) => {
-            const isOpen = active === item.step;
+        {/* Sticky Stacking App-Switcher Card Deck */}
+        <div ref={stackRef} className="relative space-y-10 md:space-y-14 pb-10">
+          {PROCESS_STEPS.map((item, idx) => {
+            const meta = STEP_META[item.step] ?? STEP_META['01'];
+            const topOffset = 88 + idx * 24;
             return (
               <div
                 key={item.step}
-                onMouseEnter={() => {
-                  setActive(item.step);
-                  cursorBus.set({ label: item.step, mode: 'label' });
+                className="ios-stack-card sticky"
+                style={{
+                  top: `${topOffset}px`,
+                  zIndex: 10 + idx,
                 }}
-                onMouseLeave={() => cursorBus.reset()}
-                onMouseMove={onMove}
-                onClick={() => setActive(item.step)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setActive(item.step);
-                  }
-                }}
-                className={`relative overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] px-4 md:px-8 cursor-pointer ${
-                  isOpen ? 'py-10 md:py-14 bg-[#101017]' : 'py-7 md:py-9 hover:bg-white/[0.02]'
-                }`}
               >
-                {/* Mouse-tracking vermilion energy glow bar */}
-                {isOpen && (
+                <article
+                  onMouseEnter={() => cursorBus.set({ label: item.step, mode: 'label' })}
+                  onMouseLeave={() => cursorBus.reset()}
+                  className={`ios-stack-card-inner relative overflow-hidden rounded-[32px] md:rounded-[44px] border ${
+                    item.step === '04' ? 'no-invert ' : ''
+                  }${meta.bg} ${meta.text} ${meta.border} min-h-[340px] sm:min-h-[390px] md:min-h-[430px] p-7 sm:p-10 md:p-14 flex flex-col justify-between shadow-[0_-24px_70px_-20px_rgba(0,0,0,0.65),0_32px_90px_-30px_rgba(0,0,0,0.55)] origin-top will-change-transform`}
+                >
+                  {/* Subtle iOS app-card top handle bar */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-                    style={{
-                      background: `radial-gradient(520px circle at ${spotX}% 50%, rgba(255,77,41,0.16), transparent 65%)`,
-                    }}
+                    className={`pointer-events-none absolute top-3.5 left-1/2 -translate-x-1/2 h-1 w-12 rounded-full ${
+                      item.step === '03' || item.step === '04'
+                        ? 'bg-black/20'
+                        : 'bg-white/20'
+                    }`}
                   />
-                )}
-                {/* Expanding vermilion bottom progress line */}
-                <span
-                  aria-hidden="true"
-                  className={`pointer-events-none absolute bottom-0 left-0 h-[2px] bg-[#FF4D29] transition-all duration-700 ease-out ${
-                    isOpen ? 'w-full' : 'w-0'
-                  }`}
-                />
 
-                <div className="relative z-10 grid grid-cols-12 gap-4 items-center">
-                  <div className="col-span-3 sm:col-span-2">
-                    <span
-                      className={`font-poster transition-all duration-500 block leading-none ${
-                        isOpen
-                          ? 'text-5xl sm:text-7xl text-[#FF4D29] translate-x-2'
-                          : 'text-3xl sm:text-4xl text-white/25'
-                      }`}
+                  {/* Giant architectural background numeral */}
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none select-none font-poster absolute -bottom-8 -right-3 md:-bottom-12 md:right-4 text-[clamp(9rem,22vw,20rem)] leading-none ${meta.numColor}`}
+                  >
+                    {item.step}
+                  </span>
+
+                  {/* Top Row: Phase index + Duration pill + Arrow */}
+                  <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <span
+                        className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] ${meta.pillBg} ${meta.pillBorder}`}
+                      >
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            item.step === '04' ? 'bg-[#050507]' : 'bg-[#FF4D29]'
+                          }`}
+                        />
+                        Phase {item.step} / 04
+                      </span>
+                      <span className={`font-mono text-[10px] uppercase tracking-[0.18em] ${meta.muted}`}>
+                        {item.duration}
+                      </span>
+                    </div>
+
+                    <div
+                      className={`flex h-11 w-11 items-center justify-center rounded-full border ${meta.pillBg} ${meta.pillBorder}`}
                     >
-                      {item.step}
-                    </span>
+                      <ArrowUpRight className="w-4 h-4" />
+                    </div>
                   </div>
 
-                  <div className="col-span-7 sm:col-span-6">
-                    <h3
-                      className={`font-display font-semibold tracking-[-0.03em] transition-all duration-500 ${
-                        isOpen
-                          ? 'text-2xl sm:text-4xl md:text-5xl text-[#FAF8F4]'
-                          : 'text-xl sm:text-3xl text-white/60'
-                      }`}
-                    >
+                  {/* Center Title & Summary */}
+                  <div className="relative z-10 max-w-3xl my-8 md:my-10">
+                    <h3 className="font-poster uppercase text-[clamp(2.2rem,5.4vw,4.8rem)] leading-[0.92] tracking-[-0.02em]">
                       {item.title}
                     </h3>
-                  </div>
-
-                  <div className="col-span-2 sm:col-span-4 flex items-center justify-end gap-4">
-                    <span className="hidden sm:inline font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#ABA69E]">
-                      {item.duration}
-                    </span>
-                    <ArrowUpRight
-                      className={`w-5 h-5 transition-transform duration-500 ${
-                        isOpen ? 'text-[#FF4D29] rotate-45' : 'text-white/30'
-                      }`}
-                    />
-                  </div>
-                </div>
-
-                <div
-                  className={`relative z-10 overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                    isOpen ? 'max-h-[260px] opacity-100 mt-7' : 'max-h-0 opacity-0 mt-0'
-                  }`}
-                >
-                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-end">
-                    <div className="hidden sm:block sm:col-span-2" />
-                    <p className="sm:col-span-6 text-[15px] md:text-[16px] leading-[1.68] text-[#C4BFB7]">
+                    <p className={`mt-4 text-[16px] md:text-[18px] leading-[1.6] max-w-[56ch] ${meta.muted}`}>
                       {item.body}
                     </p>
-                    <div className="sm:col-span-4 flex flex-wrap sm:justify-end gap-2">
-                      {(STEP_DELIVERABLES[item.step] ?? []).map((tag) => (
+                  </div>
+
+                  {/* Bottom Row: Tagline + Deliverables chips */}
+                  <div className="relative z-10 flex flex-wrap items-end justify-between gap-5 pt-5 border-t border-current/10">
+                    <p className={`font-serif italic text-[17px] md:text-[19px] max-w-[38ch] ${meta.muted}`}>
+                      {meta.tagline}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {meta.deliverables.map((tag) => (
                         <span
                           key={tag}
-                          className="rounded-full border border-[#FF4D29]/40 bg-[#FF4D29]/10 px-3.5 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#FAF8F4]"
+                          className={`rounded-full border px-3.5 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.14em] ${meta.pillBg} ${meta.pillBorder}`}
                         >
                           {tag}
                         </span>
                       ))}
                     </div>
                   </div>
-                </div>
+                </article>
               </div>
             );
           })}

@@ -169,7 +169,11 @@ export function Manifesto() {
 
         {/* Inline Portrait Bio */}
         <div className="bio-block text-center max-w-5xl mx-auto">
-          <h2 className="bio-reveal font-display font-medium text-[clamp(2rem,5.2vw,4.8rem)] leading-[1.08] tracking-[-0.035em] text-[#FAF8F4]">
+          <h2
+            data-reveal-headline
+            data-velocity-skew
+            className="bio-reveal font-display font-medium text-[clamp(2rem,5.2vw,4.8rem)] leading-[1.08] tracking-[-0.035em] text-[#FAF8F4]"
+          >
             HELLO, I&apos;M{' '}
             <span className="inline-block align-middle mx-2 w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-full overflow-hidden border border-white/25 bg-[#040505] -translate-y-1 transition-transform duration-500 hover:scale-125 hover:rotate-6">
               <img

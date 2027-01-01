@@ -262,28 +262,26 @@ export function ContactFooter({
     setSubmitError('');
 
     try {
-      // Use FormData without manually setting Content-Type so the browser sends a
-      // simple CORS request (avoids preflight OPTIONS failures on formsubmit.co).
-      const formData = new FormData();
-      formData.append('name', name.trim());
-      formData.append('email', email.trim());
-      formData.append('_replyto', email.trim());
-      formData.append('service', scope);
-      formData.append('message', message.trim());
-      formData.append('_subject', `New Portfolio Inquiry · ${scope} — ${name.trim()}`);
-      formData.append('_template', 'table');
-      formData.append('_captcha', 'false');
-
-      const res = await fetch(`https://formsubmit.co/ajax/${PROFILE.email}`, {
+      const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: {
+          'Content-Type': 'application/json',
           Accept: 'application/json',
         },
-        body: formData,
+        body: JSON.stringify({
+          access_key: 'd8c4dfd8-b8bb-4b35-90b6-502029630845',
+          subject: `New Portfolio Inquiry · ${scope} — ${name.trim()}`,
+          from_name: 'Shubham Chaurasiya Portfolio',
+          name: name.trim(),
+          email: email.trim(),
+          replyto: email.trim(),
+          service: scope,
+          message: message.trim(),
+        }),
       });
 
-      const data = (await res.json().catch(() => null)) as { success?: string | boolean; message?: string } | null;
-      if (!res.ok || data?.success === 'false' || data?.success === false) {
+      const data = (await res.json().catch(() => null)) as { success?: boolean; message?: string } | null;
+      if (!res.ok || !data?.success) {
         throw new Error(data?.message || 'Could not deliver right now. Please try Gmail or Email directly below.');
       }
 
@@ -296,8 +294,8 @@ export function ContactFooter({
       const isNetworkBlock = /failed to fetch|networkerror|load failed/i.test(msg);
       setSubmitError(
         isNetworkBlock
-          ? 'Browser/ad-blocker or localhost network blocked FormSubmit. Use Gmail / Email below or test on your live domain.'
-          : msg || 'Network error while sending. Please email me directly below.'
+          ? 'Could not reach the mail service (check internet or ad-blocker). You can still send via Gmail or Email below.'
+          : msg || 'Something went wrong while sending. Please email me directly below.'
       );
     } finally {
       setSending(false);
@@ -339,7 +337,11 @@ export function ContactFooter({
           {/* Headline + Magnetic Orbiting CTA Button */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <div className="lg:col-span-8">
-              <h2 className="font-poster uppercase text-[clamp(3.2rem,8.4vw,8rem)] leading-[0.86] text-[#FAF8F4]">
+              <h2
+                data-reveal-headline
+                data-velocity-skew
+                className="font-poster uppercase text-[clamp(3.2rem,8.4vw,8rem)] leading-[0.86] text-[#FAF8F4]"
+              >
                 HAVE A BOLD
                 <span className="block">
                   IDEA?{' '}
